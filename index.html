@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Box &amp; Carton QR Tracker (v1)</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Box QR Tracker" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fecaca;
+    }
+
+    .scanner-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scanner-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .scanner-form label {
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .scanner-form input[type="text"] {
+      max-width: 260px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    .box-count-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+
+    .active-box-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-msg.ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-msg.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .status-msg.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    .date-filter-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .date-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-field label {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    input[type="date"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    input[type="date"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .search-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .step-row {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Box &amp; Carton QR Tracker</h1>
+        <p>Scan a Box QR, then scan each Carton QR packed inside it.</p>
+      </div>
+      <div class="offline-badge">&#9679; 100% Offline Ready</div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="statBoxes">0</div>
+        <div class="stat-label">Boxes Packed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statCartons">0</div>
+        <div class="stat-label">Total Cartons</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statActiveCount">0</div>
+        <div class="stat-label">In Active Box</div>
+      </div>
+    </div>
+
+    <div class="scanner-bar" id="scannerBar">
+      <div class="scanner-form" id="scannerEditView">
+        <label for="scannerNameInput">Scanner / Operator Name:</label>
+        <input type="text" id="scannerNameInput" placeholder="Enter your name (1st time setup)" autocomplete="off" />
+        <button type="button" class="btn-primary" id="saveScannerBtn" style="padding: 8px 14px; font-size: 0.88rem;">Save Name</button>
+      </div>
+      <div id="scannerSavedView" style="display: none; width: 100%; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <span><strong>Scanner:</strong> <span id="scannerNameLabel"></span></span>
+        <button type="button" class="btn-outline" id="changeScannerBtn" style="padding: 6px 12px; font-size: 0.82rem;">Change</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pack Cartons</h2>
+      <div class="step-row">
+        <div>
+          <label for="boxInput">1. Box QR Code</label>
+          <div class="input-group">
+            <input type="text" id="boxInput" placeholder="e.g. BOX-001" autocomplete="off" />
+            <button type="button" class="btn-primary" id="setBoxBtn">Set Box</button>
+          </div>
+        </div>
+        <div>
+          <label for="cartonInput">2. Carton QR Code</label>
+          <div class="input-group">
+            <input type="text" id="cartonInput" placeholder="e.g. CTN-1001" autocomplete="off" disabled />
+            <button type="button" class="btn-success" id="addCartonBtn" disabled>Add Carton</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="active-box-banner" id="activeBoxBanner">
+        <span>
+          <strong>Active Box:</strong> <span id="activeBoxLabel">None selected</span>
+          <span class="box-count-pill" id="activeBoxCountPill" style="display: none;">0 cartons</span>
+        </span>
+        <button type="button" class="btn-primary" id="newBoxBtn" style="padding: 6px 12px; font-size: 0.84rem;">+ New Box</button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="table-header">
+        <h2 style="margin: 0;">Packed Records</h2>
+        <div class="actions">
+          <input type="file" id="importFileInput" accept=".csv,text/csv" style="display: none;" />
+          <button type="button" class="btn-primary" id="linkExcelBtn" style="padding: 8px 12px; font-size: 0.85rem;">Link Single Excel (.csv)</button>
+          <button type="button" class="btn-outline" id="importBtn">Import (.csv)</button>
+          <button type="button" class="btn-outline" id="exportBtn" disabled>Download Excel (.csv)</button>
+          <button type="button" class="btn-danger-soft" id="clearAllBtn" disabled>Clear All</button>
+        </div>
+      </div>
+
+      <div id="linkedFileBanner" style="display: none; margin-bottom: 12px; padding: 8px 12px; border-radius: 8px; background: var(--success-bg); color: var(--success); font-size: 0.85rem; font-weight: 600; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <span>&#9679; Auto-updating single file: <span id="linkedFileName"></span></span>
+        <button type="button" class="btn-outline" id="unlinkExcelBtn" style="padding: 4px 10px; font-size: 0.78rem;">Unlink</button>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Quick search by Box QR, Carton QR, or Scanner..." autocomplete="off" />
+        <button type="button" class="btn-outline" id="clearSearchBtn" style="padding: 8px 12px; font-size: 0.85rem; display: none;">Clear Search</button>
+      </div>
+      <div class="date-filter-bar">
+        <div class="date-field">
+          <label for="fromDateInput">From Date:</label>
+          <input type="date" id="fromDateInput" />
+        </div>
+        <div class="date-field">
+          <label for="toDateInput">To Date:</label>
+          <input type="date" id="toDateInput" />
+        </div>
+        <button type="button" class="btn-outline" id="clearDatesBtn" style="padding: 7px 12px; font-size: 0.84rem; display: none;">Clear Dates</button>
+      </div>
+      <div class="search-meta" id="searchMeta" style="display: none;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Box QR</th>
+              <th>Carton QR</th>
+              <th>Scanner</th>
+              <th>Packed Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          No cartons packed yet. Enter or scan a <strong>Box QR Code</strong> above to start.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <h3>Clear all records?</h3>
+      <p>This will permanently delete all packed box and carton records from this device. Export to Excel first if you need a backup.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="cancelClearBtn">Cancel</button>
+        <button type="button" class="btn-danger-soft" id="confirmClearBtn" style="padding: 10px 14px; font-size: 0.9rem;">Yes, Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "offline_box_carton_records_v1";
+      const SCANNER_KEY = "offline_box_carton_scanner_v1";
+      let records = [];
+      let activeBox = "";
+      let scannerName = "";
+      let linkedFileHandle = null;
+
+      const boxInput = document.getElementById("boxInput");
+      const setBoxBtn = document.getElementById("setBoxBtn");
+      const newBoxBtn = document.getElementById("newBoxBtn");
+      const cartonInput = document.getElementById("cartonInput");
+      const addCartonBtn = document.getElementById("addCartonBtn");
+      const activeBoxLabel = document.getElementById("activeBoxLabel");
+      const activeBoxCountPill = document.getElementById("activeBoxCountPill");
+      const statusMsg = document.getElementById("statusMsg");
+      const recordsBody = document.getElementById("recordsBody");
+      const emptyState = document.getElementById("emptyState");
+      const importFileInput = document.getElementById("importFileInput");
+      const linkExcelBtn = document.getElementById("linkExcelBtn");
+      const linkedFileBanner = document.getElementById("linkedFileBanner");
+      const linkedFileName = document.getElementById("linkedFileName");
+      const unlinkExcelBtn = document.getElementById("unlinkExcelBtn");
+      const importBtn = document.getElementById("importBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const statBoxes = document.getElementById("statBoxes");
+      const statCartons = document.getElementById("statCartons");
+      const statActiveCount = document.getElementById("statActiveCount");
+      const confirmModal = document.getElementById("confirmModal");
+      const cancelClearBtn = document.getElementById("cancelClearBtn");
+      const confirmClearBtn = document.getElementById("confirmClearBtn");
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const searchMeta = document.getElementById("searchMeta");
+      const fromDateInput = document.getElementById("fromDateInput");
+      const toDateInput = document.getElementById("toDateInput");
+      const clearDatesBtn = document.getElementById("clearDatesBtn");
+      const scannerNameInput = document.getElementById("scannerNameInput");
+      const saveScannerBtn = document.getElementById("saveScannerBtn");
+      const changeScannerBtn = document.getElementById("changeScannerBtn");
+      const scannerEditView = document.getElementById("scannerEditView");
+      const scannerSavedView = document.getElementById("scannerSavedView");
+      const scannerNameLabel = document.getElementById("scannerNameLabel");
+
+      function getLocalDateStr(d) {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return year + "-" + month + "-" + day;
+      }
+
+      function getRecordDateStr(rec) {
+        if (rec.dateStr) return rec.dateStr;
+        const parsed = new Date(rec.timestamp);
+        if (!isNaN(parsed.getTime())) return getLocalDateStr(parsed);
+        return "";
+      }
+
+      function getFilteredRecords() {
+        const query = searchInput.value.trim().toLowerCase();
+        const fromDate = fromDateInput.value;
+        const toDate = toDateInput.value;
+
+        return records.filter(function (r) {
+          const matchesQuery = !query || (
+            r.boxQR.toLowerCase().includes(query) ||
+            r.cartonQR.toLowerCase().includes(query) ||
+            (r.scanner && r.scanner.toLowerCase().includes(query))
+          );
+          if (!matchesQuery) return false;
+
+          if (fromDate || toDate) {
+            const recDate = getRecordDateStr(r);
+            if (!recDate) return false;
+            if (fromDate && recDate < fromDate) return false;
+            if (toDate && recDate > toDate) return false;
+          }
+          return true;
+        });
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) records = parsed;
+          }
+          const savedName = localStorage.getItem(SCANNER_KEY);
+          if (savedName) scannerName = savedName;
+        } catch (e) {
+          records = [];
+        }
+      }
+
+      function saveScannerName() {
+        const name = scannerNameInput.value.trim();
+        if (!name) {
+          showStatus("Please enter your name before scanning.", "warn");
+          scannerNameInput.focus();
+          return;
+        }
+        scannerName = name;
+        try {
+          localStorage.setItem(SCANNER_KEY, scannerName);
+        } catch (e) {}
+        renderScannerBar();
+        showStatus("Scanner set to " + scannerName + ". Ready to scan Box QR.", "ok");
+        boxInput.focus();
+      }
+
+      function renderScannerBar() {
+        if (scannerName) {
+          scannerEditView.style.display = "none";
+          scannerSavedView.style.display = "flex";
+          scannerNameLabel.textContent = scannerName;
+        } else {
+          scannerEditView.style.display = "flex";
+          scannerSavedView.style.display = "none";
+        }
+      }
+
+      function buildCsvText(list) {
+        const headers = ["Date", "Box QR", "Carton QR", "Scanner", "Packed Time"];
+        const rows = list.slice().reverse().map(function (r) {
+          return [escapeCsv(getRecordDateStr(r)), escapeCsv(r.boxQR), escapeCsv(r.cartonQR), escapeCsv(r.scanner || ""), escapeCsv(r.timestamp)].join(",");
+        });
+        return "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+      }
+
+      async function writeLinkedExcel() {
+        if (!linkedFileHandle) return;
+        try {
+          const writable = await linkedFileHandle.createWritable();
+          await writable.write(buildCsvText(records));
+          await writable.close();
+        } catch (e) {
+          showStatus("Could not auto-update linked Excel file. Click 'Link Single Excel (.csv)' again.", "warn");
+        }
+      }
+
+      async function linkSingleExcel() {
+        if (typeof window.showSaveFilePicker !== "function") {
+          showStatus("Direct single-file linking works when you open this saved HTML file in Chrome or Edge. Use Download Excel (.csv) here.", "warn");
+          return;
+        }
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: "Master_Packing_Data.csv",
+            types: [{ description: "Excel CSV File", accept: { "text/csv": [".csv"] } }]
+          });
+          linkedFileHandle = handle;
+
+          // If the chosen file already has rows, merge them in without duplicates
+          try {
+            const existingFile = await handle.getFile();
+            if (existingFile && existingFile.size > 0) {
+              const text = (await existingFile.text()).replace(/^\uFEFF/, "");
+              const lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+              if (lines.length > 1) {
+                const headers = parseCsvLine(lines[0]).map(function (h) { return h.trim().toLowerCase(); });
+                const boxIdx = headers.indexOf("box qr");
+                const cartonIdx = headers.indexOf("carton qr");
+                const scannerIdx = headers.indexOf("scanner");
+                const dateIdx = headers.indexOf("date");
+                const timeIdx = headers.indexOf("packed time");
+                if (boxIdx !== -1 && cartonIdx !== -1) {
+                  const existingCartons = new Set(records.map(function (r) { return r.cartonQR.toLowerCase(); }));
+                  for (let i = 1; i < lines.length; i++) {
+                    const cols = parseCsvLine(lines[i]);
+                    const boxQR = (cols[boxIdx] || "").trim();
+                    const cartonQR = (cols[cartonIdx] || "").trim();
+                    if (!boxQR || !cartonQR || existingCartons.has(cartonQR.toLowerCase())) continue;
+                    existingCartons.add(cartonQR.toLowerCase());
+                    const recDate = dateIdx !== -1 ? (cols[dateIdx] || "").trim() : "";
+                    const recTime = timeIdx !== -1 ? (cols[timeIdx] || "").trim() : "";
+                    const recScanner = scannerIdx !== -1 ? (cols[scannerIdx] || "").trim() : "";
+                    records.push({
+                      id: Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 6),
+                      boxQR: boxQR,
+                      cartonQR: cartonQR,
+                      scanner: recScanner || "Imported",
+                      dateStr: recDate || "",
+                      timestamp: recTime || recDate || new Date().toLocaleString()
+                    });
+                  }
+                }
+              }
+            }
+          } catch (readErr) {
+            // New empty file or unreadable; proceed to write current records
+          }
+
+          saveRecords();
+          render();
+          await writeLinkedExcel();
+          linkedFileName.textContent = handle.name;
+          linkedFileBanner.style.display = "flex";
+          showStatus("Linked to '" + handle.name + "'. Every scan will now update this single Excel file automatically!", "ok");
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+          showStatus("Direct file linking requires opening the saved HTML file in Chrome or Edge. Use Download Excel (.csv) here.", "warn");
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          // Storage may be restricted in some preview contexts
+        }
+        writeLinkedExcel();
+      }
+
+      function showStatus(text, type) {
+        statusMsg.textContent = text;
+        statusMsg.className = "status-msg show " + type;
+      }
+
+      function playBeep(type) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type === "err" ? "sawtooth" : "sine";
+          osc.frequency.value = type === "err" ? 220 : 880;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + (type === "err" ? 0.25 : 0.09));
+        } catch (e) {
+          // Audio optional
+        }
+      }
+
+      function startNewBox() {
+        boxInput.value = "";
+        boxInput.focus();
+        showStatus("Scan or enter the next Box QR code, then press Enter.", "warn");
+      }
+
+      function setActiveBox() {
+        if (!scannerName) {
+          showStatus("Please enter and save the Scanner Name first.", "warn");
+          scannerNameInput.focus();
+          return;
+        }
+        const code = boxInput.value.trim();
+        if (!code) {
+          showStatus("Please enter or scan a Box QR code first.", "warn");
+          boxInput.focus();
+          return;
+        }
+        activeBox = code;
+        activeBoxLabel.textContent = activeBox;
+        cartonInput.disabled = false;
+        addCartonBtn.disabled = false;
+        cartonInput.focus();
+        showStatus("Active box set to " + activeBox + ". Now scan or enter Carton QR codes.", "ok");
+        render();
+      }
+
+      function addCarton() {
+        if (!activeBox) {
+          showStatus("Please set an active Box QR first.", "warn");
+          boxInput.focus();
+          return;
+        }
+        const cartonCode = cartonInput.value.trim();
+        if (!cartonCode) {
+          showStatus("Please enter or scan a Carton QR code.", "warn");
+          cartonInput.focus();
+          return;
+        }
+
+        const existing = records.find(function (r) {
+          return r.cartonQR.toLowerCase() === cartonCode.toLowerCase();
+        });
+
+        if (existing) {
+          playBeep("err");
+          showStatus("Duplicate blocked! Carton " + cartonCode + " is already in Box " + existing.boxQR + ".", "err");
+          cartonInput.value = "";
+          cartonInput.focus();
+          return;
+        }
+
+        const now = new Date();
+        records.unshift({
+          id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+          boxQR: activeBox,
+          cartonQR: cartonCode,
+          scanner: scannerName || "Unknown",
+          dateStr: getLocalDateStr(now),
+          timestamp: now.toLocaleString()
+        });
+
+        saveRecords();
+        cartonInput.value = "";
+        cartonInput.focus();
+        playBeep("ok");
+        showStatus("Added Carton " + cartonCode + " to Box " + activeBox + ".", "ok");
+        render();
+      }
+
+      function removeRecord(id) {
+        records = records.filter(function (r) {
+          return r.id !== id;
+        });
+        saveRecords();
+        showStatus("Record removed.", "warn");
+        render();
+      }
+
+      function escapeCsv(val) {
+        const str = String(val == null ? "" : val);
+        if (/[",\n]/.test(str)) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      }
+
+      function parseCsvLine(line) {
+        const result = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              result.push(cur);
+              cur = "";
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        result.push(cur);
+        return result;
+      }
+
+      function importCsvFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const text = (e.target.result || "").replace(/^\uFEFF/, "");
+          const lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+          if (lines.length < 2) {
+            showStatus("The selected CSV file has no records to import.", "warn");
+            return;
+          }
+
+          const headers = parseCsvLine(lines[0]).map(function (h) { return h.trim().toLowerCase(); });
+          const boxIdx = headers.indexOf("box qr");
+          const cartonIdx = headers.indexOf("carton qr");
+          const scannerIdx = headers.indexOf("scanner");
+          const dateIdx = headers.indexOf("date");
+          const timeIdx = headers.indexOf("packed time");
+
+          if (boxIdx === -1 || cartonIdx === -1) {
+            showStatus("Invalid CSV format: missing 'Box QR' or 'Carton QR' columns.", "err");
+            return;
+          }
+
+          const existingCartons = new Set(records.map(function (r) { return r.cartonQR.toLowerCase(); }));
+          let added = 0;
+          let skipped = 0;
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            const boxQR = (cols[boxIdx] || "").trim();
+            const cartonQR = (cols[cartonIdx] || "").trim();
+            if (!boxQR || !cartonQR) continue;
+
+            if (existingCartons.has(cartonQR.toLowerCase())) {
+              skipped++;
+              continue;
+            }
+
+            existingCartons.add(cartonQR.toLowerCase());
+            const recDate = dateIdx !== -1 ? (cols[dateIdx] || "").trim() : "";
+            const recTime = timeIdx !== -1 ? (cols[timeIdx] || "").trim() : "";
+            const recScanner = scannerIdx !== -1 ? (cols[scannerIdx] || "").trim() : "";
+
+            records.unshift({
+              id: Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 6),
+              boxQR: boxQR,
+              cartonQR: cartonQR,
+              scanner: recScanner || "Imported",
+              dateStr: recDate || "",
+              timestamp: recTime || recDate || new Date().toLocaleString()
+            });
+            added++;
+          }
+
+          saveRecords();
+          render();
+          showStatus("Imported " + added + " record(s)" + (skipped ? " (" + skipped + " duplicate(s) skipped)" : "") + ".", "ok");
+        };
+        reader.readAsText(file);
+      }
+
+      function exportCsv() {
+        const toExport = getFilteredRecords();
+        if (toExport.length === 0) return;
+        const headers = ["Date", "Box QR", "Carton QR", "Scanner", "Packed Time"];
+        const rows = toExport.slice().reverse().map(function (r) {
+          return [escapeCsv(getRecordDateStr(r)), escapeCsv(r.boxQR), escapeCsv(r.cartonQR), escapeCsv(r.scanner || ""), escapeCsv(r.timestamp)].join(",");
+        });
+        const csvContent = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const dateStr = getLocalDateStr(new Date());
+        link.href = url;
+        link.download = "packed_cartons_" + dateStr + ".csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showStatus("Exported " + toExport.length + " record(s) for Excel.", "ok");
+      }
+
+      function render() {
+        const uniqueBoxes = new Set(records.map(function (r) { return r.boxQR; }));
+        const activeCount = activeBox
+          ? records.filter(function (r) { return r.boxQR === activeBox; }).length
+          : 0;
+
+        statBoxes.textContent = uniqueBoxes.size;
+        statCartons.textContent = records.length;
+        statActiveCount.textContent = activeCount;
+
+        if (activeBox) {
+          activeBoxCountPill.style.display = "inline-flex";
+          activeBoxCountPill.textContent = activeCount + (activeCount === 1 ? " carton in this box" : " cartons in this box");
+        } else {
+          activeBoxCountPill.style.display = "none";
+        }
+
+        exportBtn.disabled = records.length === 0;
+        clearAllBtn.disabled = records.length === 0;
+
+        const query = searchInput.value.trim().toLowerCase();
+        const fromDate = fromDateInput.value;
+        const toDate = toDateInput.value;
+        clearSearchBtn.style.display = query ? "inline-block" : "none";
+        clearDatesBtn.style.display = (fromDate || toDate) ? "inline-block" : "none";
+
+        const filtered = getFilteredRecords();
+        exportBtn.disabled = filtered.length === 0;
+
+        if ((query || fromDate || toDate) && records.length > 0) {
+          const matchedBoxes = new Set(filtered.map(function (r) { return r.boxQR; }));
+          searchMeta.style.display = "block";
+          searchMeta.textContent = "Showing " + filtered.length + " carton(s) across " + matchedBoxes.size + " box(es) (out of " + records.length + " total)";
+        } else {
+          searchMeta.style.display = "none";
+        }
+
+        recordsBody.innerHTML = "";
+        if (records.length === 0) {
+          emptyState.innerHTML = 'No cartons packed yet. Enter or scan a <strong>Box QR Code</strong> above to start.';
+          emptyState.style.display = "block";
+          return;
+        }
+        if (filtered.length === 0) {
+          emptyState.innerHTML = 'No matching Box QR or Carton QR found.';
+          emptyState.style.display = "block";
+          return;
+        }
+        emptyState.style.display = "none";
+
+        filtered.forEach(function (rec, idx) {
+          const tr = document.createElement("tr");
+
+          const tdNum = document.createElement("td");
+          tdNum.textContent = filtered.length - idx;
+
+          const tdBox = document.createElement("td");
+          tdBox.textContent = rec.boxQR;
+          tdBox.style.fontWeight = "600";
+
+          const tdCarton = document.createElement("td");
+          tdCarton.textContent = rec.cartonQR;
+
+          const tdScanner = document.createElement("td");
+          tdScanner.textContent = rec.scanner || "-";
+          tdScanner.style.color = "var(--muted)";
+
+          const tdTime = document.createElement("td");
+          tdTime.textContent = rec.timestamp;
+          tdTime.style.color = "var(--muted)";
+          tdTime.style.fontSize = "0.82rem";
+
+          const tdAction = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-danger-soft";
+          delBtn.textContent = "Remove";
+          delBtn.addEventListener("click", function () {
+            removeRecord(rec.id);
+          });
+          tdAction.appendChild(delBtn);
+
+          tr.appendChild(tdNum);
+          tr.appendChild(tdBox);
+          tr.appendChild(tdCarton);
+          tr.appendChild(tdScanner);
+          tr.appendChild(tdTime);
+          tr.appendChild(tdAction);
+          recordsBody.appendChild(tr);
+        });
+      }
+
+      setBoxBtn.addEventListener("click", setActiveBox);
+      newBoxBtn.addEventListener("click", startNewBox);
+      boxInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          setActiveBox();
+        }
+      });
+
+      addCartonBtn.addEventListener("click", addCarton);
+      cartonInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCarton();
+        }
+      });
+
+      importBtn.addEventListener("click", function () {
+        importFileInput.value = "";
+        importFileInput.click();
+      });
+      importFileInput.addEventListener("change", function () {
+        if (importFileInput.files && importFileInput.files[0]) {
+          importCsvFile(importFileInput.files[0]);
+        }
+      });
+      linkExcelBtn.addEventListener("click", linkSingleExcel);
+      unlinkExcelBtn.addEventListener("click", function () {
+        linkedFileHandle = null;
+        linkedFileBanner.style.display = "none";
+        showStatus("Unlinked Excel file. Scans still save in your browser.", "warn");
+      });
+      exportBtn.addEventListener("click", exportCsv);
+      searchInput.addEventListener("input", render);
+      clearSearchBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        render();
+        searchInput.focus();
+      });
+      fromDateInput.addEventListener("change", render);
+      toDateInput.addEventListener("change", render);
+      clearDatesBtn.addEventListener("click", function () {
+        fromDateInput.value = "";
+        toDateInput.value = "";
+        render();
+      });
+
+      clearAllBtn.addEventListener("click", function () {
+        confirmModal.classList.add("open");
+      });
+      cancelClearBtn.addEventListener("click", function () {
+        confirmModal.classList.remove("open");
+      });
+      confirmClearBtn.addEventListener("click", function () {
+        records = [];
+        saveRecords();
+        confirmModal.classList.remove("open");
+        showStatus("All records cleared.", "warn");
+        render();
+      });
+
+      saveScannerBtn.addEventListener("click", saveScannerName);
+      scannerNameInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveScannerName();
+        }
+      });
+      changeScannerBtn.addEventListener("click", function () {
+        scannerNameInput.value = scannerName;
+        scannerEditView.style.display = "flex";
+        scannerSavedView.style.display = "none";
+        scannerNameInput.focus();
+        scannerNameInput.select();
+      });
+
+      loadRecords();
+      renderScannerBar();
+      render();
+      if (scannerName) {
+        boxInput.focus();
+      } else {
+        scannerNameInput.focus();
+      }
+    })();
+
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {
+          // Offline cache registration is optional outside HTTPS hosting
+        });
+      });
+    }
+  </script>
+</body>
+</html>

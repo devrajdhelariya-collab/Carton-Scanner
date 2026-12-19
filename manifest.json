@@ -1,0 +1,19 @@
+{
+  "name": "Offline Box & Carton QR Tracker (v1)",
+  "short_name": "Box QR Tracker",
+  "description": "Offline QR tracker for packing cartons into boxes on RF terminals with Excel CSV export.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f9",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
